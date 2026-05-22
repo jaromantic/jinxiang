@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>金工实习报告生成器</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- ========== 登录界面（全屏覆盖） ========== -->
+  <div class="login-overlay" id="loginOverlay">
+      <div class="login-box">
+          <div class="login-icon">&#9881;</div>
+          <h1 class="login-title">金工实习报告生成器</h1>
+          <p class="login-sub">请登录后使用</p>
+          <p class="login-sub">杰哥开发</p>
+
+          <div class="login-form">
+              <div class="login-group">
+                  <label>班级</label>
+                  <input type="text" id="loginClass" placeholder="请输入班级" autocomplete="off">
+              </div>
+              <div class="login-group">
+                  <label>姓名</label>
+                  <input type="text" id="loginName" placeholder="请输入姓名" autocomplete="off">
+              </div>
+              <div class="login-group">
+                  <label>密码</label>
+                  <input type="password" id="loginPwd" placeholder="请输入密码" autocomplete="off">
+              </div>
+              <p class="login-error" id="loginError"></p>
+              <button class="login-btn" id="btnLogin">登 录</button>
+          </div>
+      </div>
+  </div>
+
+  <!-- ========== 主界面（默认隐藏） ========== -->
+  <div class="app-container" id="appContainer">
+    <!-- 顶部标题 -->
+    <header class="app-header">
+      <h1>金工实习报告生成器</h1>
+      <p class="subtitle">输入实验信息，一键生成A4报告</p>
+    </header>
+
+    <!-- 输入区域 -->
+    <section class="input-section">
+      <div class="input-group">
+        <label>实验名称</label>
+        <input type="text" id="experimentName" placeholder="请输入实验名称...">
+      </div>
+      <div class="input-group">
+        <label>实验大致内容</label>
+        <textarea id="experimentContent" rows="4" placeholder="请简述实验内容、步骤、所用设备材料等..."></textarea>
+      </div>
+      <button class="btn-process" id="btnProcess">
+        <span class="btn-icon">&#9881;</span> 生成报告
+      </button>
+    </section>
+
+    <!-- 加载动画 + 进度条 -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <p class="loading-text" id="loadingText">AI正在生成报告...</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <p class="loading-step" id="loadingStep">准备中...</p>
+    </div>
+
+    <!-- 结果展示区 -->
+    <section class="result-section" id="resultSection">
+      <!-- A4 页面（截图用） -->
+      <div class="a4-page" id="a4Page">
+        <div class="a4-header">
+          <h1 class="a4-title" id="a4Title">金工实习报告</h1>
+          <div class="a4-meta">
+            <span id="a4Name"></span>
+            <span id="a4Date"></span>
+          </div>
+        </div>
+        <div class="a4-scroll" id="a4Scroll">
+          <!-- 第一板块 -->
+          <div class="a4-board">
+            <h2 class="a4-board-title">一、实习内容与过程</h2>
+            <div class="a4-item"><span class="a4-item-label">项目与任务</span><p id="b1-task"></p></div>
+            <div class="a4-item"><span class="a4-item-label">操作流程</span><p id="b1-flow"></p></div>
+            <div class="a4-item"><span class="a4-item-label">技术要点</span><p id="b1-tech"></p></div>
+            <div class="a4-item"><span class="a4-item-label">安全规范</span><p id="b1-safety"></p></div>
+          </div>
+          <!-- 第二板块 -->
+          <div class="a4-board">
+            <h2 class="a4-board-title">二、问题分析与解决</h2>
+            <div class="a4-item"><span class="a4-item-label">遇到的问题</span><p id="b2-problem"></p></div>
+            <div class="a4-item"><span class="a4-item-label">解决办法</span><p id="b2-solution"></p></div>
+            <div class="a4-item"><span class="a4-item-label">学到的经验</span><p id="b2-experience"></p></div>
+          </div>
+          <!-- 第三板块 -->
+          <div class="a4-board">
+            <h2 class="a4-board-title">三、实习收获与体会</h2>
+            <div class="a4-item"><span class="a4-item-label">技能提升</span><p id="b3-skill"></p></div>
+            <div class="a4-item"><span class="a4-item-label">理论联系实际</span><p id="b3-theory"></p></div>
+            <div class="a4-item"><span class="a4-item-label">职业认知</span><p id="b3-career"></p></div>
+            <div class="a4-item"><span class="a4-item-label">团队协作</span><p id="b3-team"></p></div>
+            <div class="a4-item"><span class="a4-item-label">安全意识</span><p id="b3-safety"></p></div>
+          </div>
+          <!-- 第四板块 -->
+          <div class="a4-board">
+            <h2 class="a4-board-title">四、总结与建议</h2>
+            <div class="a4-item"><span class="a4-item-label">个人总结</span><p id="b4-summary"></p></div>
+            <div class="a4-item"><span class="a4-item-label">改进建议</span><p id="b4-suggest"></p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div class="result-actions">
+        <button class="btn-download" id="btnDownload">&#11015; 保存为A4图片</button>
+        <button class="btn-regenerate" id="btnRegenerate">&#128260; 重新生成</button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>金工实习报告生成器 v1.4</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
